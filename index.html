@@ -122,7 +122,7 @@ button,input{font:inherit;color:inherit}
 .spread.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pw{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
 .plabel{font-size:13px;color:var(--gold);text-align:center;line-height:1.3}
-.slot{position:relative;width:100%;aspect-ratio:5/8;max-width:170px;border:0;background:none;padding:0;perspective:900px;cursor:default}
+.slot{position:relative;width:100%;aspect-ratio:2/3;max-width:170px;border:0;background:none;padding:0;perspective:900px;cursor:default}
 .slot.empty{border:1.5px dashed var(--line);border-radius:10px}
 .slot.empty .inner{display:none}
 .slot.ready{cursor:pointer}
@@ -142,6 +142,11 @@ button,input{font:inherit;color:inherit}
 .art svg.pic{width:100%;flex:1;min-height:0}
 .nm{font:500 clamp(8px,2.4vw,11px)/1.2 var(--f-d);text-align:center;color:var(--ink);letter-spacing:.02em;text-wrap:balance}
 @media (min-width:560px){.nm{font-size:12px}.num{font-size:17px}}
+.has-img .art svg.pic{display:none}
+.face.front.has-img .art{padding:0;justify-content:flex-end;overflow:hidden}
+.has-img .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.has-img .num{position:absolute;top:0;left:0;right:0;z-index:2;padding:5px 0 16px;text-align:center;color:#fff;background:linear-gradient(rgba(10,6,30,.72),transparent);text-shadow:0 1px 2px #000}
+.has-img .nm{position:relative;z-index:2;width:100%;padding:18px 4px 6px;background:linear-gradient(transparent,rgba(10,6,30,.88));color:#f6efd8}
 </style>
 <section class="stage" aria-label="ไพ่ที่จั่วได้">
   <h2>ไพ่ที่จั่วได้</h2>
@@ -284,10 +289,17 @@ function artMinor(c){
   });
   return '<svg class="pic" viewBox="0 0 100 100" aria-hidden="true">'+out+'</svg>';
 }
+/* ภาพวาดมีครบเฉพาะไพ่หลัก ใบอื่นใช้ภาพ SVG แทนอัตโนมัติ เพิ่มภาพชุดเล็กทีหลังได้ที่นี่ */
+function imgFor(c){return c.major?'cards/major-'+('0'+c.n).slice(-2)+'.jpg':null;}
 function faceHTML(c,rev){
-  var cls='face front '+(c.major?'':'s'+c.suit)+(rev?' rev':'');
-  return '<span class="'+cls+'"><span class="art"><span class="num">'+c.num+'</span>'+(c.major?artMajor(c.n):artMinor(c))+'<span class="nm">'+esc(c.en)+'</span></span></span>';
+  var im=imgFor(c);
+  var cls='face front '+(c.major?'':'s'+c.suit)+(rev?' rev':'')+(im?' has-img':'');
+  return '<span class="'+cls+'"><span class="art"><span class="num">'+c.num+'</span>'+(c.major?artMajor(c.n):artMinor(c))+(im?'<img class="photo" src="'+im+'" alt="" decoding="async">':'')+'<span class="nm">'+esc(c.en)+'</span></span></span>';
 }
+document.addEventListener('error',function(e){
+  var t=e.target;
+  if(t&&t.classList&&t.classList.contains('photo')){var f=t.closest('.face');if(f)f.classList.remove('has-img');t.remove();}
+},true);
 
 var state={key:'time',deck:[],picks:[],flipped:{}};
 var fan=$('#fan'),spreadEl=$('#spread'),statusEl=$('#status');
