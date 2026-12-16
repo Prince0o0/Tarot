@@ -72,6 +72,16 @@ button,input{font:inherit;color:inherit}
   </div>
   <label class="chk" for="rv"><input id="rv" type="checkbox" checked> มีไพ่กลับหัว (ความหมายจะต่างออกไป)</label>
 </section>
+<details class="how">
+  <summary>อ่านไพ่ยังไง (สำหรับมือใหม่)</summary>
+  <ul>
+    <li><b>ไพ่ตั้ง / กลับหัว:</b> ไพ่ตั้งคือพลังของไพ่ไหลได้ตรงๆ ไพ่กลับหัวคือพลังนั้นติดขัด มากเกินไป หรือยังไม่ถูกใช้</li>
+    <li><b>ไพ่หลัก (22 ใบ):</b> เรื่องใหญ่ของชีวิต เช่น การเปลี่ยนแปลง ความรัก ความสำเร็จ</li>
+    <li><b>ไพ่ชุดเล็ก (56 ใบ):</b> เรื่องประจำวัน แบ่งเป็น 4 ชุด ไม้เท้าคือการลงมือทำ ถ้วยคือความรู้สึก ดาบคือความคิด เหรียญคือเงินและงาน</li>
+    <li><b>ตำแหน่งของไพ่:</b> ไพ่ใบเดียวกันความหมายเปลี่ยนตามตำแหน่ง ถ้าอยู่ในอดีตคือเรื่องที่ผ่านมาแล้ว ถ้าอยู่ในอนาคตคือแนวโน้ม</li>
+    <li><b>ไพ่บอกแนวโน้ม ไม่ใช่คำตัดสิน:</b> ใช้เป็นมุมมองให้ลองคิดดู ไม่ต้องกังวลถ้าได้ไพ่ที่ฟังดูไม่ดี</li>
+  </ul>
+</details>
 
 <style>
 .stage{margin-top:22px}
@@ -154,11 +164,24 @@ button,input{font:inherit;color:inherit}
 .rd p{margin:0;color:#d8d1ea;max-width:65ch}
 .note{margin-top:26px;font-size:13px;color:var(--mute);text-align:center}
 .copied{font-size:13px;color:var(--gold);align-self:center}
+.rd .say{color:var(--ink)}
+.rd .mean{margin-top:6px;font-size:14px;color:var(--mute)}
+.sum{border:1px solid var(--gold);border-radius:14px;padding:16px;margin:16px 0;background:rgba(217,180,90,.07)}
+.sum h3{margin:0 0 6px;font:700 20px/1.3 var(--f-t);color:var(--gold)}
+.sum p{margin:0 0 8px;max-width:65ch}
+.sum ul{margin:0 0 10px;padding-left:20px;color:#d8d1ea}
+.sum li{margin:3px 0}
+.sum .todo{margin:0}
+.how{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.how summary{cursor:pointer;padding:10px 0;color:var(--gold);font-weight:600}
+.how ul{margin:0 0 12px;padding-left:20px;color:#d8d1ea}
+.how li{margin:6px 0}
 </style>
 <section class="reading" aria-label="คำทำนาย" id="reading" hidden>
   <h2>คำทำนาย</h2>
   <p class="hint" id="qecho"></p>
   <div id="rlist"></div>
+  <div id="rsum"></div>
   <div class="btns">
     <button class="btn" id="bCopy" type="button">คัดลอกผล</button>
     <button class="btn" id="bAgain" type="button">จับใหม่</button>
@@ -225,10 +248,17 @@ SUITS.forEach(function(s,si){
 });
 
 var SPREADS={
-  one:{n:1,labels:['ไพ่ของวันนี้']},
-  time:{n:3,labels:['อดีต','ปัจจุบัน','อนาคต']},
-  sit:{n:3,labels:['สถานการณ์','อุปสรรค','คำแนะนำ']}
+  one:{n:1,labels:['ไพ่ของวันนี้'],frames:['วันนี้เรื่องที่ควรสังเกตคือ "{k}" ลองดูว่าระหว่างวันมีจังหวะไหนที่ตรงกับเรื่องนี้']},
+  time:{n:3,labels:['อดีต','ปัจจุบัน','อนาคต'],frames:[
+    'ที่ผ่านมามีเรื่องของ "{k}" เข้ามา และมันยังส่งผลต่อสถานการณ์ตอนนี้',
+    'ตอนนี้คุณอยู่ในช่วงของ "{k}" นี่คือสิ่งที่กำลังเกิดขึ้นรอบตัวคุณ',
+    'ถ้าทุกอย่างเดินไปทางเดิม แนวโน้มข้างหน้าคือ "{k}" และคุณยังปรับท่าทีได้ ไม่ใช่ผลที่ตายตัว']},
+  sit:{n:3,labels:['สถานการณ์','อุปสรรค','คำแนะนำ'],frames:[
+    'ภาพรวมของเรื่องนี้ตอนนี้คือ "{k}"',
+    'สิ่งที่อาจขวางหรือควรระวังคือ "{k}"',
+    'ไพ่แนะนำให้ใส่ใจเรื่อง "{k}" เป็นอย่างแรก']}
 };
+var SUIT_FOCUS=['การลงมือทำและแรงขับเคลื่อน','ความรู้สึกและความสัมพันธ์','ความคิดและการตัดสินใจ','เงิน งาน และชีวิตจริง'];
 var PIPROWS={2:[1,1],3:[1,2],4:[2,2],5:[2,1,2],6:[2,2,2],7:[2,3,2],8:[3,2,3],9:[3,3,3],10:[3,4,3]};
 
 function rnd(n){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n,x;do{crypto.getRandomValues(a);x=a[0];}while(x>=lim);return x%n;}
@@ -316,17 +346,51 @@ function flip(k){
   if(el){el.classList.add('flipped');var c=CARDS[state.deck[state.picks[k]].id];el.setAttribute('aria-label',c.th+(state.deck[state.picks[k]].rev?' กลับหัว':''));}
   renderReading();updateStatus();
 }
+function frameFor(k){
+  var d=state.deck[state.picks[k]],c=CARDS[d.id];
+  return curSpread().frames[k].replace('{k}',d.rev?c.rvK:c.upK);
+}
+function allFlipped(){return Object.keys(state.flipped).length===curSpread().n;}
+function summarize(){
+  var sp=curSpread(),n=sp.n,cards=[],i,maj=0,rev=0,suitCount=[0,0,0,0],notes=[],story,todo;
+  for(i=0;i<n;i++){var d=state.deck[state.picks[i]],c=CARDS[d.id];cards.push({c:c,rev:d.rev,kw:d.rev?c.rvK:c.upK});}
+  cards.forEach(function(x){if(x.c.major)maj++;else suitCount[x.c.suit]++;if(x.rev)rev++;});
+  if(state.key==='time')story='เรื่องนี้เริ่มจาก "'+cards[0].kw+'" ตอนนี้อยู่ในช่วง "'+cards[1].kw+'" และกำลังมุ่งไปทาง "'+cards[2].kw+'"';
+  else if(state.key==='sit')story='ภาพรวมคือ "'+cards[0].kw+'" สิ่งที่ควรระวังคือ "'+cards[1].kw+'" และไพ่แนะนำให้ใส่ใจเรื่อง "'+cards[2].kw+'"';
+  else story='ไพ่ของวันนี้บอกถึง "'+cards[0].kw+'"';
+  if(n===1)notes.push(maj?'เป็นไพ่หลัก แปลว่าเรื่องนี้มีน้ำหนัก ควรให้ความสำคัญ':'เป็นไพ่ชุดเล็ก แปลว่าเป็นเรื่องในชีวิตประจำวันที่ปรับได้ด้วยการลงมือทำ');
+  else if(maj===0)notes.push('ไม่มีไพ่หลักเลย แปลว่าเป็นเรื่องในชีวิตประจำวัน แก้และปรับได้ด้วยการลงมือทำ');
+  else if(maj===1)notes.push('มีไพ่หลัก 1 ใบ เป็นประเด็นสำคัญที่สุดของเรื่องนี้');
+  else notes.push('มีไพ่หลัก '+maj+' ใบ แปลว่าเรื่องนี้ใหญ่และมีผลกับชีวิตมากกว่าปกติ');
+  if(rev>0){
+    if(n===1)notes.push('ไพ่กลับหัว แปลว่าพลังนี้ยังติดขัด หรือควรลองมองอีกด้านหนึ่ง');
+    else if(rev===n)notes.push('ไพ่กลับหัวทั้งหมด ช่วงนี้เหมาะกับการพักและทบทวนมากกว่าการเร่งเดินหน้า');
+    else notes.push('มีไพ่กลับหัว '+rev+' ใบ แปลว่ามีบางเรื่องที่ติดขัดหรือต้องกลับมาทบทวน');
+  }else if(n>1)notes.push('ไพ่ตั้งทั้งหมด พลังของไพ่ไหลไปได้ตรงๆ ไม่ค่อยมีอะไรสะดุด');
+  suitCount.forEach(function(v,s){if(v>=2)notes.push('ไพ่ชุด'+SUITS[s].th+'ออกมา '+v+' ใบ เรื่องนี้เกี่ยวกับ'+SUIT_FOCUS[s]+'เป็นหลัก');});
+  var last=cards[n-1];
+  if(state.key==='time')todo=last.rev?'ลองปรับท่าทีเรื่อง "'+last.kw+'" ตั้งแต่ตอนนี้ ก่อนที่มันจะกลายเป็นปัญหา':'ลองรักษาแนวทางตอนนี้ไว้ และเตรียมตัวรับเรื่อง "'+last.kw+'"';
+  else if(state.key==='sit')todo='เริ่มจากข้อเดียวก่อน คือใส่ใจเรื่อง "'+last.kw+'" แล้วสังเกตว่าอุปสรรคเบาลงไหม';
+  else todo='ลองสังเกตว่าวันนี้เรื่อง "'+last.kw+'" ผ่านเข้ามาตอนไหน แล้วตอบสนองอย่างตั้งใจ';
+  return {story:story,notes:notes,todo:todo};
+}
 function renderReading(){
   var sp=curSpread(),h='',any=false;
   for(var k=0;k<sp.n;k++){
     if(!state.flipped[k])continue;
     any=true;
     var d=state.deck[state.picks[k]],c=CARDS[d.id];
-    h+='<article class="rd"><div class="pos">'+esc(sp.labels[k])+'</div><h3>'+esc(c.th)+'<span class="tag'+(d.rev?' r':'')+'">'+(d.rev?'กลับหัว':'ตั้ง')+'</span></h3><div class="en">'+esc(c.en)+'</div><p class="kw">'+esc(d.rev?c.rvK:c.upK)+'</p><p>'+esc(d.rev?c.rvT:c.upT)+'</p></article>';
+    h+='<article class="rd"><div class="pos">'+esc(sp.labels[k])+'</div><h3>'+esc(c.th)+'<span class="tag'+(d.rev?' r':'')+'">'+(d.rev?'กลับหัว':'ตั้ง')+'</span></h3><div class="en">'+esc(c.en)+'</div><p class="kw">'+esc(d.rev?c.rvK:c.upK)+'</p><p class="say">'+esc(frameFor(k))+'</p><p class="mean">'+esc(d.rev?c.rvT:c.upT)+'</p></article>';
   }
   var q=$('#q').value.trim();
   $('#qecho').textContent=q?'คำถาม: '+q:'';
   $('#rlist').innerHTML=h;
+  var sum='';
+  if(any&&allFlipped()){
+    var s=summarize();
+    sum='<section class="sum"><h3>สรุปภาพรวม</h3><p>'+esc(s.story)+'</p><ul>'+s.notes.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul><p class="todo"><b>ลองทำ:</b> '+esc(s.todo)+'</p></section>';
+  }
+  $('#rsum').innerHTML=sum;
   $('#reading').hidden=!any;
 }
 function summaryText(){
@@ -334,7 +398,11 @@ function summaryText(){
   for(var k=0;k<sp.n;k++){
     if(!state.flipped[k])continue;
     var d=state.deck[state.picks[k]],c=CARDS[d.id];
-    t+='\n'+sp.labels[k]+': '+c.th+' ('+c.en+') '+(d.rev?'กลับหัว':'ตั้ง')+'\n'+(d.rev?c.rvK:c.upK)+'\n'+(d.rev?c.rvT:c.upT)+'\n';
+    t+='\n'+sp.labels[k]+': '+c.th+' ('+c.en+') '+(d.rev?'กลับหัว':'ตั้ง')+'\n'+(d.rev?c.rvK:c.upK)+'\n'+frameFor(k)+'\n'+(d.rev?c.rvT:c.upT)+'\n';
+  }
+  if(allFlipped()){
+    var s=summarize();
+    t+='\nสรุปภาพรวม\n'+s.story+'\n'+s.notes.map(function(x){return '- '+x;}).join('\n')+'\nลองทำ: '+s.todo+'\n';
   }
   return t;
 }
