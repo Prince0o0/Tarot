@@ -289,8 +289,15 @@ function artMinor(c){
   });
   return '<svg class="pic" viewBox="0 0 100 100" aria-hidden="true">'+out+'</svg>';
 }
-/* ภาพวาดมีครบเฉพาะไพ่หลัก ใบอื่นใช้ภาพ SVG แทนอัตโนมัติ เพิ่มภาพชุดเล็กทีหลังได้ที่นี่ */
-function imgFor(c){return c.major?'cards/major-'+('0'+c.n).slice(-2)+'.jpg':null;}
+/* ภาพ AI อยู่ในโฟลเดอร์ cards/ ใบไหนไม่มีไฟล์จะใช้ภาพ SVG แทนอัตโนมัติ */
+var SUIT_FILE=['wands','cups','swords','pentacles'];
+/* ไพ่ชุดเล็กที่ยังไม่มีภาพ AI (ใช้ภาพ SVG แทน) */
+var NO_IMG={'pentacles-12':1,'pentacles-13':1,'pentacles-14':1};
+function imgFor(c){
+  if(c.major)return 'cards/major-'+('0'+c.n).slice(-2)+'.jpg';
+  var k=SUIT_FILE[c.suit]+'-'+('0'+(c.rank+1)).slice(-2);
+  return NO_IMG[k]?null:'cards/'+k+'.jpg';
+}
 function faceHTML(c,rev){
   var im=imgFor(c);
   var cls='face front '+(c.major?'':'s'+c.suit)+(rev?' rev':'')+(im?' has-img':'');
